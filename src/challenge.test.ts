@@ -1,11 +1,11 @@
 /* eslint-disable testing-library/await-async-query */
-import {SignatureRequest, SignatureService} from './challenge';
+import { SignatureRequest, SignatureService } from './challenge';
 
 describe('SignatureRequests', () => {
   test('findByDocumentId', () => {
     const requests = new SignatureService([
       new SignatureRequest('anyId', 'anyDocId'),
-      new SignatureRequest('anotherId', 'anotherDocId')
+      new SignatureRequest('anotherId', 'anotherDocId'),
     ]);
 
     expect(requests.findById('anyId')).toMatchInlineSnapshot(`
@@ -21,9 +21,9 @@ describe('SignatureRequests', () => {
   test('findAllByDocumentId', () => {
     const requests = new SignatureService([
       new SignatureRequest('anyId', 'anyDocId'),
-      new SignatureRequest('anotherId', 'anotherDocId')
+      new SignatureRequest('anotherId', 'anotherDocId'),
     ]);
 
-    expect(requests.findAllByDocumentId('anotherDocId')).toHaveLength(1)
-  })
+    expect(requests.findAllByDocumentId('anotherDocId')).toHaveLength(1);
+  });
 });

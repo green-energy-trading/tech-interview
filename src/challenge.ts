@@ -5,23 +5,28 @@ interface User {
 }
 
 enum UserRole {
-  ADMIN = "admin",
-  MANAGER = "manager",
-  EMPLOYEE = "employee",
+  ADMIN = 'admin',
+  MANAGER = 'manager',
+  EMPLOYEE = 'employee',
 }
 
 export class SignatureRequest {
-  constructor (public id: string, public documentId: string) {}
+  constructor(
+    public id: string,
+    public documentId: string,
+  ) {}
 
   requiredSignatures: SignatureRequirement[] = [];
   signatures: Signature[] = [];
 
   findRequiredSignature(userId: string): SignatureRequirement | undefined {
-    return this.requiredSignatures.find(req => req.userId === userId);
+    return this.requiredSignatures.find((req) => req.userId === userId);
   }
 
   isPrerequisiteSigned(condition: SignatureCondition): boolean {
-    return this.signatures.some(sig => sig.signatureId === condition.prerequisiteSignatureId);
+    return this.signatures.some(
+      (sig) => sig.signatureId === condition.prerequisiteSignatureId,
+    );
   }
 }
 
@@ -33,13 +38,13 @@ interface SignatureRequirement {
 }
 
 enum SignatureType {
-  DIGITAL = "digital",
-  HANDWRITTEN = "handwritten",
+  DIGITAL = 'digital',
+  HANDWRITTEN = 'handwritten',
 }
 
 interface SignatureCondition {
   prerequisiteSignatureId?: string;
-  conditionType: "NOT_REQUIRED_IF_SIGNED";
+  conditionType: 'NOT_REQUIRED_IF_SIGNED';
 }
 
 interface Signature {
@@ -51,7 +56,6 @@ interface Signature {
 }
 
 export class SignatureService extends Array<SignatureRequest> {
-
   constructor(requests: SignatureRequest[]) {
     super();
     for (const request of requests) {
@@ -60,16 +64,25 @@ export class SignatureService extends Array<SignatureRequest> {
   }
 
   addSignature(signature: Signature, id: string): boolean {
-    const request = this.findById(id)
+    const request = this.findById(id);
     if (!request) return false;
 
     // Check if signature meets any conditions
-    const requirement = request.findRequiredSignature(signature.userId)
+    const requirement = request.findRequiredSignature(signature.userId);
     if (!requirement) return false;
 
-    if (requirement.condition && requirement.condition.prerequisiteSignatureId) {
-      const prerequisiteSigned = request.isPrerequisiteSigned(requirement.condition)
-      if (prerequisiteSigned && requirement.condition.conditionType === "NOT_REQUIRED_IF_SIGNED") return false;
+    if (
+      requirement.condition &&
+      requirement.condition.prerequisiteSignatureId
+    ) {
+      const prerequisiteSigned = request.isPrerequisiteSigned(
+        requirement.condition,
+      );
+      if (
+        prerequisiteSigned &&
+        requirement.condition.conditionType === 'NOT_REQUIRED_IF_SIGNED'
+      )
+        return false;
     }
 
     request.signatures.push(signature);
@@ -77,10 +90,10 @@ export class SignatureService extends Array<SignatureRequest> {
   }
 
   findById(id: string): SignatureRequest | undefined {
-    return this.find(req => req.id === id);
+    return this.find((req) => req.id === id);
   }
 
   findAllByDocumentId(documentId: string): SignatureRequest[] {
-    return this.filter(req => req.documentId === documentId);
+    return this.filter((req) => req.documentId === documentId);
   }
 }
