@@ -63,26 +63,19 @@ export class SignatureService extends Array<SignatureRequest> {
     }
   }
 
-  addSignature(signature: Signature, id: string): boolean {
-    const request = this.findById(id);
+  addSignature(signature: Signature, requestId: string): boolean {
+    const request = this.findById(requestId);
     if (!request) return false;
 
-    // Check if signature meets any conditions
     const requirement = request.findRequiredSignature(signature.userId);
     if (!requirement) return false;
 
+    const { condition } = requirement;
     if (
-      requirement.condition &&
-      requirement.condition.prerequisiteSignatureId
+      condition?.conditionType === 'NOT_REQUIRED_IF_SIGNED' &&
+      request.isPrerequisiteSigned(condition)
     ) {
-      const prerequisiteSigned = request.isPrerequisiteSigned(
-        requirement.condition,
-      );
-      if (
-        prerequisiteSigned &&
-        requirement.condition.conditionType === 'NOT_REQUIRED_IF_SIGNED'
-      )
-        return false;
+      return false;
     }
 
     request.signatures.push(signature);
